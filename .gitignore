@@ -28,3 +28,6 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.swp
+
+# Generated Prisma client
+apps/api/src/generated/prisma/
