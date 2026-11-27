@@ -1,14 +1,25 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Check if the environment variables are defined
-if (!supabaseUrl || !supabaseKey) {
-  throw new Error(
-    "Supabase URL or Key is not defined in the environment variables."
-  );
-}
-const supabase = createClient(supabaseUrl, supabaseKey);
+const unavailableError = {
+  message: "Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.",
+};
+
+const unavailableClient = {
+  auth: {
+    signUp: async () => ({ data: null, error: unavailableError }),
+    signInWithPassword: async () => ({ data: null, error: unavailableError }),
+  },
+  from: () => ({
+    select: async () => ({ data: [], error: unavailableError }),
+  }),
+} as unknown as SupabaseClient;
+
+const supabase =
+  supabaseUrl && supabaseKey
+    ? createClient(supabaseUrl, supabaseKey)
+    : unavailableClient;
 
 export default supabase;
