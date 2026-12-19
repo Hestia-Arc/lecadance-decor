@@ -80,11 +80,7 @@ export class ProductsService {
   }
 
   private handleDatabaseError(error: unknown): never {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error
-    ) {
+    if (typeof error === 'object' && error !== null && 'code' in error) {
       if (error.code === 'P2002') {
         throw new ConflictException(
           'A product with this slug or SKU already exists',

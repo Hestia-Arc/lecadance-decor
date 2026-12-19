@@ -8,10 +8,9 @@ import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class HealthService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly logger = new Logger(HealthService.name),
-  ) {}
+  private readonly logger = new Logger(HealthService.name);
+
+  constructor(private readonly prisma: PrismaService) {}
 
   getLiveness() {
     return {
@@ -30,15 +29,16 @@ export class HealthService {
         database: 'connected',
       };
     } catch (error: unknown) {
-      const errorName = error instanceof Error ? error.name : 'UnknownError';
-
-      const errorCode =
-        typeof error === 'object' && error !== null && 'code' in error
-          ? String(error.code)
-          : 'unknown';
+      const errorDetails =
+        typeof error === 'object' && error !== null && 'meta' in error
+          ? error.meta
+          : undefined;
 
       this.logger.error(
-        `Database health check failed: ${errorName}; code=${errorCode}`,
+        `Database health check failed: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+        JSON.stringify(errorDetails),
       );
 
       throw new ServiceUnavailableException({
@@ -59,15 +59,16 @@ export class HealthService {
         },
       };
     } catch (error: unknown) {
-      const errorName = error instanceof Error ? error.name : 'UnknownError';
-
-      const errorCode =
-        typeof error === 'object' && error !== null && 'code' in error
-          ? String(error.code)
-          : 'unknown';
+      const errorDetails =
+        typeof error === 'object' && error !== null && 'meta' in error
+          ? error.meta
+          : undefined;
 
       this.logger.error(
-        `Database health check failed: ${errorName}; code=${errorCode}`,
+        `Database health check failed: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+        JSON.stringify(errorDetails),
       );
 
       throw new ServiceUnavailableException({

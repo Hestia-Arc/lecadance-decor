@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  OnModuleDestroy,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
@@ -19,7 +15,15 @@ export class PrismaService
       throw new Error('DATABASE_URL environment variable is missing');
     }
 
-    const adapter = new PrismaPg({ connectionString });
+    const databaseUrl = new URL(connectionString);
+    databaseUrl.searchParams.delete('sslmode');
+
+    const adapter = new PrismaPg({
+      connectionString: databaseUrl.toString(),
+      ssl: {
+        rejectUnauthorized: false,
+      },
+    });
 
     super({ adapter });
   }

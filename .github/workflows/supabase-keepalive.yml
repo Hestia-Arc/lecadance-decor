@@ -1,0 +1,77 @@
+name: Supabase Keep Alive
+
+on:
+    schedule:
+        - cron: "17 */8 * * *"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: supabase-keepalive
+    cancel-in-progress: false
+
+jobs:
+    keepalive:
+        name: Check Supabase Database
+        runs-on: ubuntu-latest
+        timeout-minutes: 3
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v4
+              with:
+                  version: 10.34.9
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Query Supabase
+              working-directory: apps/api
+              env:
+                  DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+              run: |
+                  if [ -z "$DATABASE_URL" ]; then
+                    echo "SUPABASE_DATABASE_URL secret is missing."
+                    exit 1
+                  fi
+
+                  node --input-type=module <<'NODE'
+                  import pg from 'pg';
+
+                  const { Client } = pg;
+
+                  const client = new Client({
+                    connectionString: process.env.DATABASE_URL,
+                    ssl: {
+                      rejectUnauthorized: false,
+                    },
+                    connectionTimeoutMillis: 15000,
+                    query_timeout: 15000,
+                  });
+
+                  try {
+                    await client.connect();
+
+                    await client.query(
+                      'SELECT id FROM public.products LIMIT 1'
+                    );
+
+                    console.log('Supabase database query succeeded.');
+                  } catch (error) {
+                    console.error('Supabase database query failed:', error.message);
+                    process.exitCode = 1;
+                  } finally {
+                    await client.end().catch(() => {});
+                  }
+                  NODE
