@@ -6,6 +6,8 @@ import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProductsModule } from './products/products.module.js';
 
+import { HealthModule } from './health/health.module.js';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -13,6 +15,7 @@ import { ProductsModule } from './products/products.module.js';
     }),
     PrismaModule,
     ProductsModule,
+    HealthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
