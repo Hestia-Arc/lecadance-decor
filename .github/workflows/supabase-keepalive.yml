@@ -51,10 +51,15 @@ jobs:
 
                   const { Client } = pg;
 
+                  const databaseUrl = new URL(process.env.DATABASE_URL);
+
+                  // Let the pg driver's explicit SSL configuration take precedence.
+                  databaseUrl.searchParams.delete('sslmode');
+
                   const client = new Client({
-                    connectionString: process.env.DATABASE_URL,
+                    connectionString: databaseUrl.toString(),
                     ssl: {
-                      rejectUnauthorized: false,
+                        rejectUnauthorized: false,
                     },
                     connectionTimeoutMillis: 15000,
                     query_timeout: 15000,
@@ -69,7 +74,10 @@ jobs:
 
                     console.log('Supabase database query succeeded.');
                   } catch (error) {
-                    console.error('Supabase database query failed:', error.message);
+                    console.error(
+                      'Supabase database query failed:',
+                      error.message
+                    );
                     process.exitCode = 1;
                   } finally {
                     await client.end().catch(() => {});
